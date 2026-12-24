@@ -1,0 +1,42 @@
+import type { KeyboardControlsEntry } from '@react-three/drei'
+import { useEffect } from 'react'
+import { useGame } from './game/store'
+
+export type Control = 'forward' | 'back' | 'left' | 'right' | 'jump'
+
+export const KEY_MAP: KeyboardControlsEntry<Control>[] = [
+  { name: 'forward', keys: ['KeyW', 'ArrowUp'] },
+  { name: 'back', keys: ['KeyS', 'ArrowDown'] },
+  { name: 'left', keys: ['KeyA', 'ArrowLeft'] },
+  { name: 'right', keys: ['KeyD', 'ArrowRight'] },
+  { name: 'jump', keys: ['Space'] },
+]
+
+/** Feed, pause and mute keys, plus a clean stop when the window loses focus. */
+export function useGameKeys() {
+  useEffect(() => {
+    const onKeyDown = ({ code, repeat }: KeyboardEvent) => {
+      if (repeat) return
+      const { togglePause, toggleMute, feed } = useGame.getState()
+      if (code === 'KeyP' || code === 'Escape') togglePause()
+      if (code === 'KeyM') toggleMute()
+      if (code === 'KeyF' || code === 'KeyE') feed()
+    }
+
+    // The browser never sends keyup after focus is lost, so without this
+    // the ball would keep driving itself.
+    const onBlur = () => {
+      for (const code of KEY_MAP.flatMap(({ keys }) => keys)) {
+        window.dispatchEvent(new KeyboardEvent('keyup', { code }))
+      }
+      useGame.getState().pause()
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [])
+}
