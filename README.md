@@ -27,6 +27,13 @@ npm run dev
 
 `npm run build` checks the types and builds the game into `dist`.
 
+## Play on a phone
+
+Open https://hammy-game.vercel.app and add it to your home screen for a full-screen game:
+
+- **iPhone (Safari):** tap Share, then Add to Home Screen.
+- **Android (Chrome):** tap the menu, then Add to Home screen.
+
 ## Phone app
 
 `mobile` holds an Expo app for Android and iPhone that runs this same game with touch controls.
@@ -39,6 +46,7 @@ npx expo start
 ```
 
 Scan the QR code with Expo Go on Android, or with the Camera app on iPhone.
+On iPhone, sign in to Expo Go with the same Expo account as your computer.
 
 ## Change it
 

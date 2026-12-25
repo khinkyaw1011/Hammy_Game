@@ -7,6 +7,15 @@ body,
   overflow: hidden;
 }
 
+/* Opened from the home screen: 100% can stop short of the bottom edge on iPhone. */
+@media (display-mode: standalone) {
+  html,
+  body,
+  #root {
+    height: 100vh;
+  }
+}
+
 :root {
   --cream: #fff8e8;
   --bark: #4c3726;
