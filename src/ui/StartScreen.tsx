@@ -35,8 +35,8 @@ export function StartScreen() {
         Play level {next}
       </button>
       <p>
-        Roll <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows, jump <kbd>Space</kbd>, feed{' '}
-        <kbd>F</kbd>
+        Roll <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows, jump <kbd>Space</kbd>, feed <kbd>F</kbd>,
+        fight <kbd>E</kbd>
       </p>
       <div className="levels">
         {LEVELS.map(({ title }, index) => {

@@ -4,6 +4,7 @@ import { Physics } from '@react-three/rapier'
 import { Suspense, useRef } from 'react'
 import { NeutralToneMapping, type Group } from 'three'
 import { Ball } from './components/Ball'
+import { FightGlow } from './components/FightGlow'
 import { Floor } from './components/Floor'
 import { FollowCamera } from './components/FollowCamera'
 import { GameClock } from './components/GameClock'
@@ -52,6 +53,7 @@ export function App() {
           <Seeds />
           <Hedgehogs />
           <Particles />
+          <FightGlow />
           <Hamster ball={ball} />
           <FollowCamera target={ball} />
         </Suspense>

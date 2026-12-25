@@ -1,5 +1,6 @@
 import type { PointerEvent, ReactNode } from 'react'
-import { CROPS, GAME, type CropKind } from '../config'
+import { CROPS, FIGHT, GAME, type CropKind } from '../config'
+import { fight } from '../game/fight'
 import { LEVELS } from '../game/levels'
 import { useGame } from '../game/store'
 import { MiniMap } from './MiniMap'
@@ -68,6 +69,18 @@ export function Hud() {
           <Slot icon={<SeedIcon />} label="Seeds" amount={`${seeds}/${GAME.maxSeeds}`} />
           {goldenSeeds > 0 && <Slot icon={<SeedIcon isGolden />} label="Golden" amount={goldenSeeds} />}
           <Slot icon="💧" label="Water" amount={`${water}/${GAME.maxWater}`} />
+          {LEVELS[level - 1].hedgehogs > 0 && (
+            <button type="button" className="fight" onPointerDown={keepFocus} onClick={fight}>
+              <span aria-hidden>🥊</span>
+              <span>
+                Fight <kbd>E</kbd>
+              </span>
+              {state.fights > 0 && (
+                // The key restarts the bar, which empties until the next charge is ready.
+                <span key={state.fights} className="fight-wait" style={{ animationDuration: `${FIGHT.wait}s` }} />
+              )}
+            </button>
+          )}
           <button
             type="button"
             className="feed"

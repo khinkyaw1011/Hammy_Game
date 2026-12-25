@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { MathUtils, Vector3, type Group } from 'three'
-import { BALL, HAMSTER } from '../config'
+import { BALL, FIGHT, HAMSTER } from '../config'
 import { player } from '../game/player'
 import { useGame } from '../game/store'
 import { FEET, HamsterModel } from './HamsterModel'
@@ -43,6 +43,8 @@ export function Hamster({ ball }: { ball: RefObject<Group | null> }) {
       root.current.rotation.y += shortest * (1 - Math.exp(-HAMSTER.turnSpeed * delta))
     }
 
+    player.facing = root.current.rotation.y
+
     // 0 when standing still, 1 at a full run.
     const effort = MathUtils.smoothstep(state.speed, 0, 3)
     const breath = Math.sin(clock.elapsedTime * 5) * 0.004 * (1 - effort)
@@ -56,6 +58,10 @@ export function Hamster({ ball }: { ball: RefObject<Group | null> }) {
     cheeks.current?.scale.setScalar(MathUtils.damp(cheeks.current.scale.x, full, 14, delta))
     if (isEating) upper.current.rotation.x += Math.sin(clock.elapsedTime * 22) * 0.06
 
+    // 0 to 1 and back as it lunges forward and throws its front paws out.
+    const punch = Math.sin((player.fightFor / FIGHT.time) * Math.PI)
+    upper.current.position.z = punch * 0.07
+
     // It gets bigger with every level.
     const { level } = useGame.getState()
     const size = Math.min(HAMSTER.maxScale, HAMSTER.scale + (level - 1) * HAMSTER.growPerLevel)
@@ -67,6 +73,10 @@ export function Hamster({ ball }: { ball: RefObject<Group | null> }) {
       const swing = state.stride + (index === 0 || index === 3 ? 0 : Math.PI)
       foot.position.z = z + Math.sin(swing) * 0.065 * effort
       foot.position.y = y + Math.max(0, Math.cos(swing)) * 0.045 * effort
+      if (index < 2) {
+        foot.position.z += punch * 0.2
+        foot.position.y += punch * 0.16
+      }
     })
   })
 

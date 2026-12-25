@@ -9,7 +9,8 @@ plant and water them, then feed it what you grow. Watch out for the hedgehogs!
 | --- | --- |
 | WASD or arrow keys | Roll |
 | Space | Jump, also onto hedgehogs |
-| F or E | Feed the hamster |
+| E | Fight: charge at the nearest hedgehog |
+| F | Feed the hamster |
 | P or Escape | Pause |
 | M | Sound on or off |
 
@@ -26,7 +27,7 @@ npm run dev
 
 ## Change it
 
-- `src/config.ts`: speed, jumping, hunger, crops, camera
+- `src/config.ts`: speed, jumping, hunger, crops, fighting, camera
 - `src/game/levels.ts`: goals, hedgehogs and time of day for each level
 - `src/theme.ts`: colours and lighting
 

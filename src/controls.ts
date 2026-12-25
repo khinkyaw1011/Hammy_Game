@@ -1,5 +1,6 @@
 import type { KeyboardControlsEntry } from '@react-three/drei'
 import { useEffect } from 'react'
+import { fight } from './game/fight'
 import { useGame } from './game/store'
 
 export type Control = 'forward' | 'back' | 'left' | 'right' | 'jump'
@@ -12,7 +13,7 @@ export const KEY_MAP: KeyboardControlsEntry<Control>[] = [
   { name: 'jump', keys: ['Space'] },
 ]
 
-/** Feed, pause and mute keys, plus a clean stop when the window loses focus. */
+/** Fight, feed, pause and mute keys, plus a clean stop when the window loses focus. */
 export function useGameKeys() {
   useEffect(() => {
     const onKeyDown = ({ code, repeat }: KeyboardEvent) => {
@@ -20,7 +21,8 @@ export function useGameKeys() {
       const { togglePause, toggleMute, feed } = useGame.getState()
       if (code === 'KeyP' || code === 'Escape') togglePause()
       if (code === 'KeyM') toggleMute()
-      if (code === 'KeyF' || code === 'KeyE') feed()
+      if (code === 'KeyF') feed()
+      if (code === 'KeyE') fight()
     }
 
     // The browser never sends keyup after focus is lost, so without this

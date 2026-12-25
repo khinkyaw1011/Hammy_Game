@@ -48,9 +48,9 @@ export const GAME = {
   maxCombo: 5,
 
   /** Tummy lost when a hedgehog bumps you, in percent. You also drop a seed. */
-  hitHunger: 7,
+  hitHunger: 5,
   /** Seconds before another bump can hurt you. */
-  safeTime: 1.8,
+  safeTime: 2.5,
 }
 
 /** Food you can grow. `fills` is tummy percent, `growTime` is seconds after watering. */
@@ -63,12 +63,34 @@ export const CROPS = {
 
 export type CropKind = keyof typeof CROPS
 
+/** The hamster's charge, started with E. */
+export const FIGHT = {
+  /** Charge speed. It can go faster than MOVEMENT.maxSpeed for a moment. */
+  speed: 11,
+  /** Seconds a charge lasts. Hedgehogs can't hurt you during it. */
+  time: 0.45,
+  /** Seconds before you can charge again. */
+  wait: 0.9,
+  /** How far away a hedgehog can be for the charge to aim at it. */
+  reach: 5,
+  /** How fast a hedgehog is knocked back, and how long it stays dazed. */
+  knockBack: 8,
+  dazedTime: 1.5,
+  hitPoints: 20,
+  winPoints: 50,
+}
+
 export const HEDGEHOG = {
   radius: 0.42,
+  /** Hits it takes before it runs away. From `toughLevel` on, it takes one more. */
+  hearts: 2,
+  toughLevel: 6,
+  /** Seconds it stays away after losing a fight. */
+  returnTime: 12,
   /** Chase speed at level 1, how much each level adds, and the limit. */
-  speed: 2.8,
-  speedPerLevel: 0.3,
-  maxSpeed: 5.2,
+  speed: 2.4,
+  speedPerLevel: 0.25,
+  maxSpeed: 4.4,
   /** They arrive one by one: seconds before the first, and between the others. */
   firstArrival: 5,
   nextArrival: 7,

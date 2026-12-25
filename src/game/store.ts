@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { CROPS, GAME, type CropKind } from '../config'
+import { CROPS, FIGHT, GAME, type CropKind } from '../config'
 import { BEDS, findOpenSpot, MUSHROOMS } from './layout'
 import { isUnlocked, LEVELS, loadStars, saveStars, starsFor } from './levels'
 import { player } from './player'
@@ -37,6 +37,8 @@ type GameState = {
   food: Record<CropKind, number>
   beds: Bed[]
   message: Message | null
+  /** Charges made in this game. */
+  fights: number
   isMuted: boolean
   start: (level: number) => void
   /** Ends the level and goes back to the start screen. */
@@ -52,7 +54,10 @@ type GameState = {
   feed: () => void
   stealCrop: (index: number) => void
   getHit: () => void
-  stomp: () => void
+  startFight: () => void
+  /** A charge reached a hedgehog. `isBeaten` means it lost its last heart. */
+  punch: (isBeaten: boolean) => void
+  stomp: (isBeaten: boolean) => void
   announceHedgehog: () => void
 }
 
@@ -106,6 +111,7 @@ export const useGame = create<GameState>((set, get) => {
     food: NO_FOOD,
     beds: emptyBeds(),
     message: null,
+    fights: 0,
     isMuted: false,
 
     start: (level) => {
@@ -118,6 +124,8 @@ export const useGame = create<GameState>((set, get) => {
       player.position.set(0, 0, 0)
       player.safeFor = 0
       player.eatingFor = 0
+      player.fightFor = 0
+      player.fightWait = 0
       const wild = [createGoldenSeed()]
       while (wild.length <= GAME.wildSeeds) wild.push(createWildSeed(wild))
       sounds.levelUp()
@@ -136,6 +144,7 @@ export const useGame = create<GameState>((set, get) => {
         water: 0,
         food: NO_FOOD,
         beds: emptyBeds(),
+        fights: 0,
         ...say(LEVELS[level - 1].title, 'big'),
       })
     },
@@ -169,6 +178,8 @@ export const useGame = create<GameState>((set, get) => {
       fullness -= LEVELS[level - 1].hunger * (rampStart + (rampEnd - rampStart) * progress) * delta
       player.safeFor = Math.max(0, player.safeFor - delta)
       player.eatingFor = Math.max(0, player.eatingFor - delta)
+      player.fightFor = Math.max(0, player.fightFor - delta)
+      player.fightWait = Math.max(0, player.fightWait - delta)
 
       if (comboLeft > 0) {
         comboLeft -= delta
@@ -322,11 +333,28 @@ export const useGame = create<GameState>((set, get) => {
       set({ combo: 0, seeds: Math.max(0, get().seeds - 1), ...say('Ouch!', 'bad') })
     },
 
-    announceHedgehog: () => set(say('A hedgehog is coming! Jump on it!', 'bad')),
+    announceHedgehog: () => set(say('A hedgehog is coming! Press E to fight!', 'bad')),
 
-    stomp: () => {
-      sounds.stomp()
-      set({ score: get().score + GAME.stompPoints, ...say(`Bonk! +${GAME.stompPoints}`, 'good') })
+    startFight: () => {
+      player.fightFor = FIGHT.time
+      player.fightWait = FIGHT.wait
+      sounds.charge()
+      set({ fights: get().fights + 1 })
+    },
+
+    punch: (isBeaten) => {
+      const points = isBeaten ? FIGHT.winPoints : FIGHT.hitPoints
+      player.shake = 0.5
+      if (isBeaten) sounds.win()
+      else sounds.punch()
+      set({ score: get().score + points, ...say(isBeaten ? `It ran away! +${points}` : `Pow! +${points}`, 'good') })
+    },
+
+    stomp: (isBeaten) => {
+      const points = isBeaten ? FIGHT.winPoints : GAME.stompPoints
+      if (isBeaten) sounds.win()
+      else sounds.stomp()
+      set({ score: get().score + points, ...say(isBeaten ? `It ran away! +${points}` : `Bonk! +${points}`, 'good') })
     },
   }
 })

@@ -313,6 +313,7 @@ button:focus-visible {
 }
 
 .slot,
+.fight,
 .feed {
   display: flex;
   flex-direction: column;
@@ -335,6 +336,34 @@ button:focus-visible {
 
 .slot small {
   font-size: 0.75rem;
+}
+
+.fight {
+  position: relative;
+  gap: 5px;
+  min-width: 92px;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fight-wait {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--gold);
+  transform-origin: left;
+  animation: fight-wait linear forwards;
+}
+
+@keyframes fight-wait {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .feed {

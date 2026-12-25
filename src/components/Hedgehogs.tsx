@@ -1,17 +1,20 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { MathUtils, Vector3, type Group } from 'three'
-import { ARENA, BALL, HEDGEHOG } from '../config'
+import { ARENA, BALL, FIGHT, HEDGEHOG } from '../config'
 import { burst } from '../game/effects'
 import { hedgehogs, type HedgehogState } from '../game/hedgehogs'
 import { BEDS, findOpenSpot, SOLID } from '../game/layout'
 import { LEVELS } from '../game/levels'
 import { player } from '../game/player'
 import { useGame } from '../game/store'
+import { Hearts } from './Hearts'
 import { HedgehogModel } from './HedgehogModel'
 
 const LIMIT = ARENA.size / 2 - HEDGEHOG.radius
 const MIDDLE_HEIGHT = 0.35
+/** Seconds a beaten hedgehog takes to fly off. */
+const LEAVE_TIME = 0.7
 
 const away = new Vector3()
 
@@ -24,7 +27,11 @@ export function Hedgehogs() {
 function Hedgehog({ order }: { order: number }) {
   const root = useRef<Group>(null)
   const alert = useRef<Group>(null)
+  const heartsAt = useRef<Group>(null)
+  const heartRow = useRef<Group>(null)
   const state = useRef<HedgehogState>(null)
+  const hasArrived = useRef(false)
+  const maxHearts = useGame(({ level }) => HEDGEHOG.hearts + (level >= HEDGEHOG.toughLevel ? 1 : 0))
 
   useEffect(() => {
     const spot = findOpenSpot([])
@@ -37,18 +44,23 @@ function Hedgehog({ order }: { order: number }) {
       goal: spot,
       goalFor: 0,
       eatingFor: 0,
+      hearts: maxHearts,
+      lastFight: 0,
+      slideX: 0,
+      slideZ: 0,
+      leavingFor: 0,
     }
     state.current = hedgehog
     hedgehogs.add(hedgehog)
     return () => {
       hedgehogs.delete(hedgehog)
     }
-  }, [order])
+  }, [order, maxHearts])
 
   useFrame(({ clock }, rawDelta) => {
     const me = state.current
-    if (!me || !root.current || !alert.current) return
-    const { phase, level, beds, getHit, stomp, stealCrop, announceHedgehog } = useGame.getState()
+    if (!me || !root.current || !alert.current || !heartsAt.current || !heartRow.current) return
+    const { phase, level, beds, fights, getHit, punch, stomp, stealCrop, announceHedgehog } = useGame.getState()
     if (phase !== 'playing') return
     const delta = Math.min(rawDelta, 0.05)
 
@@ -58,11 +70,34 @@ function Hedgehog({ order }: { order: number }) {
       if (me.arrivesIn <= 0) {
         Object.assign(me, findOpenSpot([{ x: player.position.x, z: player.position.z, gap: 9 }]))
         // Only the first one gets a warning, while players are still learning.
-        if (level === 1) announceHedgehog()
+        if (level === 2 && !hasArrived.current) announceHedgehog()
+        hasArrived.current = true
       }
       return
     }
 
+    me.x += me.slideX * delta
+    me.z += me.slideZ * delta
+
+    // Beaten: it spins up into the air, shrinks away and comes back later.
+    if (me.leavingFor > 0) {
+      me.leavingFor -= delta
+      const left = Math.max(0, me.leavingFor / LEAVE_TIME)
+      root.current.position.set(me.x, 0.4 + (1 - left) * 2.6, me.z)
+      root.current.rotation.x += 16 * delta
+      root.current.scale.setScalar(left * 1.1)
+      alert.current.visible = false
+      heartsAt.current.visible = false
+      if (me.leavingFor <= 0) {
+        const { returnTime } = HEDGEHOG
+        Object.assign(me, { arrivesIn: returnTime, size: 0, hearts: maxHearts, dazedFor: 0, slideX: 0, slideZ: 0 })
+      }
+      return
+    }
+
+    const slowDown = Math.exp(-5 * delta)
+    me.slideX *= slowDown
+    me.slideZ *= slowDown
     me.size = Math.min(1, me.size + delta)
     me.dazedFor = Math.max(0, me.dazedFor - delta)
     const isDazed = me.dazedFor > 0
@@ -121,15 +156,38 @@ function Hedgehog({ order }: { order: number }) {
     alert.current.visible = isChasing || isEating
     alert.current.position.y = 1.05 + Math.abs(Math.sin(clock.elapsedTime * 7)) * 0.12
 
-    if (isDazed || me.size < 1 || !player.body) return
-    const height = player.position.y - MIDDLE_HEIGHT
-    if (Math.hypot(distance, height) > BALL.radius + HEDGEHOG.radius) return
+    heartsAt.current.visible = distance < HEDGEHOG.sight + 2
+    heartsAt.current.position.set(me.x, 2, me.z)
+    heartRow.current.children.forEach((heart, index) => {
+      heart.visible = index < me.hearts
+    })
+
+    if (me.size < 1 || !player.body) return
+    const gap = Math.hypot(distance, player.position.y - MIDDLE_HEIGHT) - BALL.radius - HEDGEHOG.radius
+
+    if (player.fightFor > 0) {
+      if (gap > 0.3 || me.lastFight === fights) return
+      me.lastFight = fights
+      const isBeaten = loseHeart(me, FIGHT.dazedTime)
+      away.set(-toPlayerX, 0, -toPlayerZ)
+      if (away.lengthSq() < 0.0001) away.set(0, 0, 1)
+      away.setLength(FIGHT.knockBack)
+      me.slideX = away.x
+      me.slideZ = away.z
+      // The ball bounces back a little, so it doesn't roll over the hedgehog.
+      player.body.setLinvel({ x: away.x * -0.35, y: 2.5, z: away.z * -0.35 }, true)
+      burst({ x: me.x, y: 0.7, z: me.z }, isBeaten ? '#ffe08a' : '#ffb43d', isBeaten ? 34 : 18)
+      punch(isBeaten)
+      return
+    }
+
+    if (isDazed || gap > 0) return
 
     if (player.position.y > 0.8 && player.velocity.y <= 0.5) {
-      me.dazedFor = HEDGEHOG.dazedTime
+      const isBeaten = loseHeart(me, HEDGEHOG.dazedTime)
       player.body.setLinvel({ x: player.velocity.x, y: 6.5, z: player.velocity.z }, true)
       burst({ x: me.x, y: 0.7, z: me.z }, '#ffe08a', 18)
-      stomp()
+      stomp(isBeaten)
     } else if (player.safeFor === 0) {
       away.set(toPlayerX, 0, toPlayerZ)
       if (away.lengthSq() < 0.0001) away.set(0, 0, 1)
@@ -141,20 +199,35 @@ function Hedgehog({ order }: { order: number }) {
   })
 
   return (
-    <group ref={root} scale={0}>
-      <HedgehogModel />
-      <group ref={alert} visible={false}>
-        <mesh position-y={0.2} rotation-x={Math.PI}>
-          <coneGeometry args={[0.08, 0.3, 12]} />
-          <meshBasicMaterial color="#ff3b2f" />
-        </mesh>
-        <mesh position-y={-0.05}>
-          <sphereGeometry args={[0.06, 12, 10]} />
-          <meshBasicMaterial color="#ff3b2f" />
-        </mesh>
+    <>
+      <group ref={heartsAt} visible={false}>
+        <Hearts row={heartRow} count={maxHearts} />
       </group>
-    </group>
+      <group ref={root} scale={0}>
+        <HedgehogModel />
+        <group ref={alert} visible={false}>
+          <mesh position-y={0.2} rotation-x={Math.PI}>
+            <coneGeometry args={[0.08, 0.3, 12]} />
+            <meshBasicMaterial color="#ff3b2f" />
+          </mesh>
+          <mesh position-y={-0.05}>
+            <sphereGeometry args={[0.06, 12, 10]} />
+            <meshBasicMaterial color="#ff3b2f" />
+          </mesh>
+        </group>
+      </group>
+    </>
   )
+}
+
+/** Takes one heart away. Returns true if that was the last one. */
+function loseHeart(me: HedgehogState, dazedTime: number) {
+  me.hearts -= 1
+  me.dazedFor = dazedTime
+  me.eatingFor = 0
+  if (me.hearts > 0) return false
+  me.leavingFor = LEAVE_TIME
+  return true
 }
 
 function pushOut(me: HedgehogState, x: number, z: number, gap: number) {

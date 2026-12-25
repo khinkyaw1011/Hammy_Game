@@ -12,4 +12,9 @@ export const player = {
   shake: 0,
   /** Seconds left of the hamster's munching animation. */
   eatingFor: 0,
+  /** Which way the hamster faces, in radians around the up axis. */
+  facing: 0,
+  /** Seconds left of the current charge, and until the next one is allowed. */
+  fightFor: 0,
+  fightWait: 0,
 }
