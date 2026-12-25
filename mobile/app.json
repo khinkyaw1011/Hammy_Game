@@ -39,6 +39,12 @@
     "platforms": [
       "ios",
       "android"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "852c8727-f253-4348-bd1b-93ae1ed7c4ed"
+      }
+    },
+    "owner": "khintheingar"
   }
 }
