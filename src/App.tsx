@@ -1,4 +1,4 @@
-import { KeyboardControls } from '@react-three/drei'
+import { KeyboardControls } from '@react-three/drei/web/KeyboardControls'
 import { Canvas } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import { Suspense, useRef } from 'react'
@@ -20,6 +20,7 @@ import { Seeds } from './components/Seeds'
 import { Walls } from './components/Walls'
 import { CAMERA, MOVEMENT } from './config'
 import { KEY_MAP, useGameKeys } from './controls'
+import { isTouch } from './device'
 import { useGame } from './game/store'
 import { CompleteScreen, GameOverScreen, PauseScreen } from './ui/EndScreens'
 import { Hud } from './ui/Hud'
@@ -34,6 +35,8 @@ export function App() {
     <KeyboardControls map={KEY_MAP}>
       <Canvas
         shadows="percentage"
+        // Phone screens are so sharp that drawing every pixel would only cost speed.
+        dpr={[1, isTouch ? 1.6 : 2]}
         gl={{ toneMapping: NeutralToneMapping }}
         camera={{ position: [...CAMERA.menuOffset], fov: CAMERA.fieldOfView, far: 400 }}
       >

@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { CROPS, FIGHT, GAME, type CropKind } from '../config'
+import { isTouch } from '../device'
 import { BEDS, findOpenSpot, MUSHROOMS } from './layout'
 import { isUnlocked, LEVELS, loadStars, saveStars, starsFor } from './levels'
 import { player } from './player'
@@ -333,7 +334,7 @@ export const useGame = create<GameState>((set, get) => {
       set({ combo: 0, seeds: Math.max(0, get().seeds - 1), ...say('Ouch!', 'bad') })
     },
 
-    announceHedgehog: () => set(say('A hedgehog is coming! Press E to fight!', 'bad')),
+    announceHedgehog: () => set(say(`A hedgehog is coming! ${isTouch ? 'Tap Fight!' : 'Press E to fight!'}`, 'bad')),
 
     startFight: () => {
       player.fightFor = FIGHT.time

@@ -5,6 +5,8 @@ plant and water them, then feed it what you grow. Watch out for the hedgehogs!
 
 ## Play
 
+On a phone, slide your left thumb to roll and tap the buttons on the right. On a computer:
+
 | Keys | What they do |
 | --- | --- |
 | WASD or arrow keys | Roll |
@@ -24,6 +26,19 @@ npm run dev
 ```
 
 `npm run build` checks the types and builds the game into `dist`.
+
+## Phone app
+
+`mobile` holds an Expo app for Android and iPhone that runs this same game with touch controls.
+Install the free Expo Go app on your phone, connect the phone to the same Wi-Fi, then:
+
+```bash
+cd mobile
+npm install
+npx expo start
+```
+
+Scan the QR code with Expo Go on Android, or with the Camera app on iPhone.
 
 ## Change it
 

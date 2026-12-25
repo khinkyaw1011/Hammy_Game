@@ -1,4 +1,4 @@
-import { useKeyboardControls } from '@react-three/drei'
+import { useKeyboardControls } from '@react-three/drei/web/KeyboardControls'
 import {
   BallCollider,
   RigidBody,
@@ -14,6 +14,7 @@ import type { Control } from '../controls'
 import { player } from '../game/player'
 import { sounds } from '../game/sounds'
 import { useGame } from '../game/store'
+import { touch } from '../game/touch'
 import { BallModel } from './BallModel'
 
 /** A jump pressed just before landing still counts, for this many seconds. */
@@ -64,6 +65,10 @@ export function Ball({ ref }: { ref: Ref<Group> }) {
     ball.resetForces(false)
     const velocity = ball.linvel()
 
+    if (touch.jump) {
+      touch.jump = false
+      jumpAsked.current = JUMP_MEMORY
+    }
     if (jumpAsked.current > 0) {
       jumpAsked.current -= world.timestep
       const down = new rapier.Ray(ball.translation(), { x: 0, y: -1, z: 0 })
@@ -76,9 +81,10 @@ export function Ball({ ref }: { ref: Ref<Group> }) {
     }
 
     const { forward, back, left, right } = getKeys()
-    push.set(Number(right) - Number(left), 0, Number(back) - Number(forward))
+    push.set(Number(right) - Number(left) + touch.x, 0, Number(back) - Number(forward) + touch.z)
     if (push.lengthSq() === 0) return
-    push.setLength(MOVEMENT.force)
+    // Keys always push fully. The joystick can also push gently.
+    push.clampLength(0, 1).multiplyScalar(MOVEMENT.force)
 
     // Near top speed, trim only the part of the push that would add speed.
     // Steering and braking keep their full force.

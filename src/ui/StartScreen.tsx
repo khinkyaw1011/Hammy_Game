@@ -1,3 +1,4 @@
+import { isTouch } from '../device'
 import { isUnlocked, LEVELS } from '../game/levels'
 import { useGame } from '../game/store'
 import { SeedIcon } from './SeedIcon'
@@ -8,7 +9,7 @@ const STEPS = [
   { icon: '🌱', text: 'Plant in soil' },
   { icon: '💧', text: 'Water from pond' },
   { icon: '🥕', text: 'Harvest food' },
-  { icon: '🐹', text: 'Feed with F' },
+  { icon: '🐹', text: isTouch ? 'Feed hamster' : 'Feed with F' },
 ]
 
 export function StartScreen() {
@@ -34,10 +35,14 @@ export function StartScreen() {
       <button type="button" className="play" autoFocus onClick={() => start(next)}>
         Play level {next}
       </button>
-      <p>
-        Roll <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows, jump <kbd>Space</kbd>, feed <kbd>F</kbd>,
-        fight <kbd>E</kbd>
-      </p>
+      {isTouch ? (
+        <p>Slide your left thumb to roll. Tap the buttons on the right.</p>
+      ) : (
+        <p>
+          Roll <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows, jump <kbd>Space</kbd>, feed <kbd>F</kbd>,
+          fight <kbd>E</kbd>
+        </p>
+      )}
       <div className="levels">
         {LEVELS.map(({ title }, index) => {
           const level = index + 1

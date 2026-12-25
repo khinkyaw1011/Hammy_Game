@@ -20,7 +20,7 @@ export function FollowCamera({ target }: { target: RefObject<Group | null> }) {
   const offset = useRef(new Vector3(...CAMERA.menuOffset))
   const lookAbove = useRef(CAMERA.menuLookAbove)
 
-  useFrame(({ camera, clock }, delta) => {
+  useFrame(({ camera, clock, size }, delta) => {
     if (!target.current) return
     target.current.getWorldPosition(ballPosition)
     dampVector(focus.current, ballPosition.x, ballPosition.y, ballPosition.z, CAMERA.followSpeed, delta)
@@ -28,7 +28,9 @@ export function FollowCamera({ target }: { target: RefObject<Group | null> }) {
     // Pulls back from the close-up start view when the game begins.
     const isMenu = useGame.getState().phase === 'ready'
     const [x, y, z] = isMenu ? CAMERA.menuOffset : CAMERA.offset
-    dampVector(offset.current, x, y, z, 2.5, delta)
+    // An upright phone sees little to the sides, so step back there while playing.
+    const stepBack = isMenu ? 1 : MathUtils.clamp((CAMERA.fullViewAspect * size.height) / size.width, 1, CAMERA.maxStepBack)
+    dampVector(offset.current, x * stepBack, y * stepBack, z * stepBack, 2.5, delta)
     lookAbove.current = MathUtils.damp(
       lookAbove.current,
       isMenu ? CAMERA.menuLookAbove : CAMERA.lookAbove,

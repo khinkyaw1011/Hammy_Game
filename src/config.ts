@@ -135,6 +135,9 @@ export const CAMERA = {
   offset: [0, 5.4, 8.2] as const,
   /** How far above the ball it looks. Higher = more scenery, less grass. */
   lookAbove: 0.5,
+  /** Screens narrower than this (width / height) move the camera back, up to this many times. */
+  fullViewAspect: 0.85,
+  maxStepBack: 1.55,
   /** The closer view behind the start screen. */
   menuOffset: [0, 2.9, 5.8] as const,
   menuLookAbove: 1.25,

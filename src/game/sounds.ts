@@ -7,7 +7,7 @@ type Note = { from: number; to?: number; length: number; delay?: number; type?: 
 function play(...notes: Note[]) {
   if (isMuted) return
   context ??= new AudioContext()
-  if (context.state === 'suspended') void context.resume()
+  if (context.state !== 'running') void context.resume()
 
   for (const { from, to = from, length, delay = 0, type = 'sine', volume = 0.16 } of notes) {
     const start = context.currentTime + delay

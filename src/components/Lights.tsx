@@ -1,5 +1,8 @@
-import { Environment, Lightformer } from '@react-three/drei'
+// Imported one by one: the phone app's bundler would otherwise pack the whole library.
+import { Environment } from '@react-three/drei/core/Environment'
+import { Lightformer } from '@react-three/drei/core/Lightformer'
 import { ARENA } from '../config'
+import { isTouch } from '../device'
 import { LEVELS } from '../game/levels'
 import { useGame } from '../game/store'
 import { MOODS } from '../theme'
@@ -25,7 +28,7 @@ export function Lights() {
         intensity={sun.intensity}
         shadow-intensity={0.65}
         shadow-radius={4}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={isTouch ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-SHADOW_REACH}
         shadow-camera-right={SHADOW_REACH}
         shadow-camera-top={SHADOW_REACH}

@@ -1,4 +1,4 @@
-import { Billboard } from '@react-three/drei'
+import { Billboard } from '@react-three/drei/core/Billboard'
 import { useMemo, type Ref } from 'react'
 import { Shape, ShapeGeometry, type Group } from 'three'
 

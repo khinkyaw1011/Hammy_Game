@@ -1,4 +1,4 @@
-import type { KeyboardControlsEntry } from '@react-three/drei'
+import type { KeyboardControlsEntry } from '@react-three/drei/web/KeyboardControls'
 import { useEffect } from 'react'
 import { fight } from './game/fight'
 import { useGame } from './game/store'
@@ -34,11 +34,18 @@ export function useGameKeys() {
       useGame.getState().pause()
     }
 
+    // Phones hide the page instead of taking focus away.
+    const onHide = () => {
+      if (document.hidden) useGame.getState().pause()
+    }
+
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('blur', onBlur)
+    document.addEventListener('visibilitychange', onHide)
     return () => {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('blur', onBlur)
+      document.removeEventListener('visibilitychange', onHide)
     }
   }, [])
 }

@@ -1,6 +1,7 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { useMemo } from 'react'
 import { ARENA } from '../config'
+import { isTouch } from '../device'
 import { createLawnTexture } from '../textures'
 import { Daisies } from './Daisies'
 import { Grass } from './Grass'
@@ -36,8 +37,8 @@ export function Floor() {
       </mesh>
 
       {/* Short lawn to roll on, and longer wild grass outside the fence. Looks only, no physics. */}
-      <Grass count={95000} from={0} to={size / 2} height={[0.05, 0.14]} width={0.024} />
-      <Grass count={26000} from={HALF_OUTER} to={HALF_OUTER + 14} height={[0.2, 0.55]} width={0.05} />
+      <Grass count={isTouch ? 30000 : 95000} from={0} to={size / 2} height={[0.05, 0.14]} width={isTouch ? 0.045 : 0.024} />
+      <Grass count={isTouch ? 9000 : 26000} from={HALF_OUTER} to={HALF_OUTER + 14} height={[0.2, 0.55]} width={isTouch ? 0.085 : 0.05} />
       <Daisies count={260} reach={size / 2 - 0.3} />
     </>
   )

@@ -18,7 +18,7 @@ export type Level = {
 
 export const LEVELS: Level[] = [
   { title: 'First seeds', intro: 'Grow sunflowers and feed your hamster.', meals: 4, hunger: 0.6, hedgehogs: 0, beds: 4, crops: ['sunflower'], mood: 'day' },
-  { title: 'Carrot patch', intro: 'Carrots, and your first hedgehog. Press E to fight it!', meals: 6, hunger: 1, hedgehogs: 1, beds: 6, crops: ['sunflower', 'carrot'], mood: 'day' },
+  { title: 'Carrot patch', intro: 'Carrots, and your first hedgehog. Fight it!', meals: 6, hunger: 1, hedgehogs: 1, beds: 6, crops: ['sunflower', 'carrot'], mood: 'day' },
   { title: 'Strawberry sunset', intro: 'Strawberries fill the tummy most.', meals: 7, hunger: 1.2, hedgehogs: 1, beds: 8, crops: ['sunflower', 'carrot', 'strawberry'], mood: 'sunset' },
   { title: 'Thief trouble', intro: 'Two hedgehogs want your plants.', meals: 9, hunger: 1.3, hedgehogs: 2, beds: 8, crops: ['carrot', 'strawberry'], mood: 'sunset' },
   { title: 'Night garden', intro: 'Follow the fireflies and the mini-map.', meals: 10, hunger: 1.4, hedgehogs: 2, beds: 8, crops: ['sunflower', 'carrot', 'strawberry'], mood: 'night' },
@@ -46,11 +46,15 @@ export function loadStars(): number[] {
   } catch {
     saved = []
   }
-  return LEVELS.map((_, i) => {
+  return cleanStars(saved)
+}
+
+/** Turns whatever was saved into one number from 0 to 3 for each level. */
+export const cleanStars = (saved: unknown): number[] =>
+  LEVELS.map((_, i) => {
     const stars = Array.isArray(saved) ? Number(saved[i]) : 0
     return stars >= 1 && stars <= 3 ? Math.floor(stars) : 0
   })
-}
 
 export function saveStars(stars: number[]) {
   try {
